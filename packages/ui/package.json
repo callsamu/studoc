@@ -15,16 +15,23 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.json --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "peerDependencies": {
     "react": "^19.1.0"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^19.1.0",
+    "jsdom": "^31.3.0",
     "react": "^19.1.0",
-    "typescript": "^7.1.2"
+    "react-dom": "^19.1.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

@@ -10,6 +10,7 @@
   "scripts": {
     "build": "pnpm --filter @repo/shared build && pnpm --filter @repo/ui build && pnpm --filter @repo/api build && pnpm --filter @repo/web build",
     "typecheck": "pnpm --filter @repo/shared build && pnpm --filter @repo/ui build && pnpm -r typecheck",
+    "test": "pnpm -r test",
     "dev": "pnpm --filter @repo/shared build && pnpm --filter @repo/ui build && concurrently -n api,web -c blue,green \"pnpm --filter @repo/api dev\" \"pnpm --filter @repo/web dev\"",
     "dev:api": "pnpm --filter @repo/api dev",
     "dev:web": "pnpm --filter @repo/web dev"

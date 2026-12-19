@@ -29,6 +29,7 @@ pnpm install       # install all workspaces
 pnpm dev           # build libs, then run api + web together
 pnpm build         # build libs first, then both apps
 pnpm typecheck     # build libs, then typecheck every workspace
+pnpm test          # run the test suite in every workspace
 ```
 
 Run one program at a time with `pnpm dev:api` or `pnpm dev:web`
@@ -40,4 +41,18 @@ The API listens on `PORT` (default `3001`):
 ```sh
 curl http://localhost:3001/health
 curl "http://localhost:3001/?name=Sam"
+```
+
+## Tests
+
+Every workspace has its own Vitest config (`vitest.config.ts`) and colocated
+`src/**/*.test.{ts,tsx}` tests, so each package works standalone straight
+after `pnpm install` (workspace deps are aliased to their `src/`, no build
+needed): node environment for `@repo/api`/`@repo/shared`, jsdom +
+Testing Library for `@repo/web`/`@repo/ui`.
+
+```sh
+pnpm test                                   # all workspaces
+pnpm --filter @repo/api test                # one package
+pnpm --filter @repo/web test:watch          # watch mode
 ```
