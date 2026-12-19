@@ -1,0 +1,14 @@
+import Fastify from 'fastify';
+import { createHealthResponse, formatGreeting } from '@repo/shared';
+
+export function buildApp() {
+  const app = Fastify({ logger: true });
+
+  app.get('/health', async () => createHealthResponse('api'));
+
+  app.get<{ Querystring: { name?: string } }>('/', async (request) => ({
+    message: formatGreeting(request.query.name ?? 'world'),
+  }));
+
+  return app;
+}

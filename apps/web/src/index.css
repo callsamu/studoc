@@ -1,0 +1,21 @@
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 2rem auto;
+  max-width: 42rem;
+  padding: 0 1rem;
+  line-height: 1.5;
+}
+
+.repo-button {
+  font: inherit;
+  padding: 0.4rem 1rem;
+  border-radius: 0.375rem;
+  border: 1px solid #333;
+  background: #111;
+  color: #fff;
+  cursor: pointer;
+}
+
+.repo-button:hover {
+  background: #333;
+}
