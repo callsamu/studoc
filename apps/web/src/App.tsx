@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { formatGreeting } from '@repo/shared';
 import type { HealthResponse } from '@repo/shared';
-import { Button } from '@repo/ui';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -26,22 +27,33 @@ export default function App() {
   }, [loadHealth]);
 
   return (
-    <main>
-      <h1>{formatGreeting('world')}</h1>
-      <p>
-        React frontend served by Vite, talking to the Fastify API through the{' '}
-        <code>/api</code> proxy. Types, helpers, and UI components come from the
-        shared workspace packages.
+    <main className="mx-auto flex min-h-svh w-full max-w-2xl flex-col items-start gap-4 p-6">
+      <h1 className="text-3xl font-bold tracking-tight">
+        {formatGreeting('world')}
+      </h1>
+      <p className="text-muted-foreground">
+        React frontend served by Vite with shadcn/ui and Tailwind CSS, talking
+        to the Fastify API through the{' '}
+        <code className="rounded bg-muted px-1 py-0.5 font-mono text-sm">
+          /api
+        </code>{' '}
+        proxy. Types and helpers come from the shared workspace packages.
       </p>
       {health ? (
-        <p>
-          API status: <strong>{health.status}</strong> ({health.service},{' '}
-          {health.timestamp})
+        <p className="flex items-center gap-2 text-sm">
+          API status:
+          <Badge>{health.status}</Badge>
+          <span className="text-muted-foreground">
+            {health.service} · {health.timestamp}
+          </span>
         </p>
       ) : error ? (
-        <p role="alert">API unavailable: {error}</p>
+        <p role="alert" className="flex items-center gap-2 text-sm">
+          <Badge variant="destructive">API unavailable</Badge>
+          <span className="text-destructive">{error}</span>
+        </p>
       ) : (
-        <p>Checking API…</p>
+        <Badge variant="outline">Checking API…</Badge>
       )}
       <Button onClick={() => void loadHealth()}>Refresh</Button>
     </main>

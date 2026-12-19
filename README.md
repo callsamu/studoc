@@ -56,3 +56,13 @@ pnpm test                                   # all workspaces
 pnpm --filter @repo/api test                # one package
 pnpm --filter @repo/web test:watch          # watch mode
 ```
+
+## shadcn/ui (`@repo/web`)
+
+Tailwind CSS v4 and shadcn/ui are set up in `@repo/web`: components live in
+`src/components/ui/`, the `cn()` helper in `src/lib/utils.ts`, theme tokens in
+`src/index.css`, and the registry config in `apps/web/components.json` (`@`
+alias to `src/` in both Vite and tsconfig). Add more components from
+`apps/web` with `pnpm dlx shadcn@latest add <component> -y` — note the CLI
+(4.24.1) currently emits `cn`/`radix-ui` imports that need fixing to
+`@/lib/utils` and `@radix-ui/react-slot` (see `badge.tsx` for the pattern).
