@@ -1,0 +1,301 @@
+/*
+ * abnt.css — ABNT academic formatting for paged media
+ *
+ * Implements the typographic rules of ABNT NBR 14724 (trabalhos acadêmicos:
+ * apresentação) — see also NBR 6024 (section numbering), NBR 10520 (citações)
+ * and NBR 6023 (referências) — as CSS Paged Media.
+ *
+ * Usage:
+ *   <link rel="stylesheet" href="abnt.css">   <!-- wrap the document in <article class="abnt"> -->
+ *   or print from a browser, or feed to Paged.js / Vivliostyle / Prince for
+ *   running heads, page-box content and page-break control in print.
+ *
+ * Reference values (NBR 14724):
+ *   - Paper: A4 (210 × 297 mm)
+ *   - Margins: top/left 3 cm, bottom/right 2 cm (verso: left 3 cm? — the
+ *     asymmetric margin is mirrored for odd/even pages below)
+ *   - Body: Arial or Times New Roman, 12 pt
+ *   - Line spacing: 1.5 in the text; single-spaced in long quotes, footnotes,
+ *     references, tables and figure captions
+ *   - First line of each paragraph: 1.25 cm indent
+ *   - Long direct quotes (> 3 lines): 4 cm indent, font 10 pt, single spacing,
+ *     no quotation marks
+ *   - Headings: Arial, bold, numbered (NBR 6024); 1.5 spacing, no indent
+ *   - Pagination: upper right corner, 2 cm from the top border, starting from
+ *     the first text page (title page is not counted/displayed)
+ */
+
+/* ==========================================================================
+   Page setup (CSS Paged Media)
+   ========================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 3cm 2cm 2cm 3cm; /* top right bottom left — NBR 14724 */
+
+  /* Page number: upper right corner, 2 cm from the top edge. */
+  @top-right {
+    content: counter(page);
+    font-family: Arial, "Liberation Sans", sans-serif;
+    font-size: 10pt;
+    vertical-align: top;
+    padding-top: 1cm; /* page number sits 2 cm from the paper top */
+  }
+}
+
+/* Title page and front matter are not counted or numbered (NBR 14724). */
+@page :first {
+  @top-right {
+    content: none;
+  }
+}
+
+/* "paged-media" friendly spread mirroring for binding. */
+@page :left {
+  margin-left: 2cm;
+  margin-right: 3cm;
+}
+
+@page :right {
+  margin-left: 3cm;
+  margin-right: 2cm;
+}
+
+/* ==========================================================================
+   Document body
+   ========================================================================== */
+
+.abnt {
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-size: 12pt;
+  line-height: 1.5;
+  color: #000;
+  background: #fff;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  /* In print, the @page rule owns the margins; on screen mimic them a bit. */
+  margin: 0 auto;
+  max-width: 16cm;
+}
+
+/* Paragraphs: 1.25 cm first-line indent, no extra vertical space. */
+.abnt p {
+  margin: 0;
+  text-indent: 1.25cm;
+  orphans: 3;
+  widows: 3;
+}
+
+/* No indent where the text does not begin a paragraph (NBR 14724). */
+.abnt p.no-indent,
+.abnt p:first-of-type,
+.abnt .no-indent > p,
+.abnt p + p.no-indent,
+.abnt .titulo + p,
+.abnt .heading + p {
+  text-indent: 0;
+}
+
+/* ==========================================================================
+   Headings — numbered, Arial bold, 1.5 spacing (NBR 6024)
+   ========================================================================== */
+
+.abnt h1,
+.abnt h2,
+.abnt h3,
+.abnt h4,
+.abnt h5,
+.abnt h6,
+.abnt .heading {
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif;
+  font-weight: bold;
+  line-height: 1.5;
+  text-align: left;
+  text-indent: 0;
+  break-after: avoid;
+  page-break-after: avoid;
+  color: #000;
+}
+
+/* Levels per NBR 6024 (size may vary with NBR 14724; all bold). */
+.abnt h1 { font-size: 12pt; margin: 1.5em 0 0.5em; text-transform: uppercase; }
+.abnt h2 { font-size: 12pt; margin: 1.5em 0 0.5em; text-transform: none; }
+.abnt h3 { font-size: 12pt; margin: 1.25em 0 0.5em; font-style: italic; font-weight: bold; }
+.abnt h4 { font-size: 12pt; margin: 1em 0 0.5em; font-style: italic; font-weight: normal; }
+.abnt h5 { font-size: 12pt; margin: 1em 0 0.5em; font-weight: bold; }
+.abnt h6 { font-size: 12pt; margin: 1em 0 0.5em; font-weight: normal; }
+
+/* ==========================================================================
+   Long direct quotations (NBR 10520): 4 cm indent, 10 pt, single spacing,
+   no quotation marks.
+   ========================================================================== */
+
+.abnt blockquote,
+.abnt .citacao-longa {
+  margin: 1em 0 1em 4cm;
+  padding: 0;
+  border: 0;
+  font-size: 10pt;
+  line-height: 1;
+  text-align: justify;
+  font-style: normal;
+  text-indent: 0;
+}
+
+/* Short direct quotations (up to 3 lines) stay inline in the paragraph. */
+
+/* ==========================================================================
+   References (NBR 6023): single spacing, blank line between entries,
+   left-aligned, 12 pt.
+   ========================================================================== */
+
+.abnt .referencias,
+.abnt .references {
+  line-height: 1;
+  text-align: left;
+}
+
+.abnt .referencias p,
+.abnt .references p {
+  text-indent: 0;
+  margin: 0 0 1em; /* blank line (about one single-spaced line) between entries */
+  line-height: 1;
+}
+
+/* ==========================================================================
+   Figures, tables and captions: single spacing, 10 pt (NBR 14724) 
+   ========================================================================== */
+
+.abnt figure,
+.abnt table,
+.abnt .figura,
+.abnt .tabela {
+  font-size: 10pt;
+  line-height: 1;
+  text-align: left;
+  margin: 1em 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.abnt figcaption,
+.abnt caption,
+.abnt .legenda {
+  font-size: 10pt;
+  line-height: 1;
+  text-align: left;
+  margin-top: 0.25em;
+}
+
+.abnt table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.abnt table th,
+.abnt table td {
+  border: 1px solid #000;
+  padding: 0.25em 0.5em;
+  text-indent: 0;
+}
+
+/* ==========================================================================
+   Footnotes: 10 pt, single spacing (NBR 14724)
+   ========================================================================== */
+
+.abnt .nota-de-rodape,
+.abnt .footnote {
+  font-size: 10pt;
+  line-height: 1;
+  text-indent: 0;
+}
+
+/* ==========================================================================
+   Code / monospace within an academic document
+   ========================================================================== */
+
+.abnt code,
+.abnt pre,
+.abnt kbd,
+.abnt samp {
+  font-family: "Courier New", "Liberation Mono", monospace;
+  font-size: 10pt;
+}
+
+.abnt pre {
+  line-height: 1;
+  white-space: pre-wrap;
+  margin: 1em 0;
+}
+
+/* ==========================================================================
+   Lists (normally not indented; 1.25 cm text indent where it is prose)
+   ========================================================================== */
+
+.abnt ul,
+.abnt ol {
+  margin: 0 0 0 1.25cm;
+  padding: 0 0 0 1.25cm;
+}
+
+.abnt li {
+  text-indent: 0;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Pagination / break control
+   ========================================================================== */
+
+/* Title page, summary and post-text elements start on a new page. */
+.abnt .capa,
+.abnt .folha-de-rosto,
+.abnt .resumo,
+.abnt .sumario,
+.abnt .referencias,
+.abnt .apendice,
+.abnt .anexo {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* Hide displayed page number on the title page. */
+.abnt .capa,
+.abnt .folha-de-rosto {
+  page: title;
+}
+
+@page title {
+  @top-right {
+    content: none;
+  }
+}
+
+/* Keep headings with their following text. */
+.abnt h1,
+.abnt h2,
+.abnt h3,
+.abnt h4 {
+  break-after: avoid-page;
+}
+
+/* ==========================================================================
+   Print fallback
+   ========================================================================== */
+
+@media print {
+  .abnt {
+    max-width: none;
+    margin: 0;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  abbr[title]::after {
+    content: " (" attr(title) ")";
+  }
+}
