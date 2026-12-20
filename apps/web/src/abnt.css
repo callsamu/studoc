@@ -87,10 +87,16 @@
   widows: 3;
 }
 
-/* No indent where the text does not begin a paragraph (NBR 14724). */
+/* No indent where the text does not begin a paragraph (NBR 14724).
+   Note: keep `:first-of-type` selectors in a separate rule from `+`
+   combinators — paged.js 0.4.3 removes rules matching both handlers
+   twice and throws "item doesn't belong to list". */
 .abnt p.no-indent,
 .abnt p:first-of-type,
-.abnt .no-indent > p,
+.abnt .no-indent > p {
+  text-indent: 0;
+}
+
 .abnt p + p.no-indent,
 .abnt .titulo + p,
 .abnt .heading + p {
