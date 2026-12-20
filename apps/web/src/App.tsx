@@ -1,9 +1,10 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
+import exampleDocument from './example-document.html?raw';
 
 export default function App() {
   const editor = useEditor({
-    content: "<h1>Hello World</h1><p>This is some text</p>",
+    content: exampleDocument,
     extensions: [StarterKit],
     editorProps: {
       attributes: {
