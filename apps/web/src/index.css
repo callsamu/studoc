@@ -118,3 +118,29 @@
     @apply bg-background text-foreground;
   }
 }
+
+@media screen {
+  body {
+    background-color: var(--muted);
+  }
+
+  .pagedjs_pages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    zoom: 0.7;
+    margin: 0;
+  }
+
+  .pagedjs_page {
+    background-color: white;
+    box-shadow: 0 0 0 1px var(--border);
+    margin-top: 1.5rem;
+    flex: none;
+  }
+
+  .pagedjs_page:last-of-type {
+    margin-bottom: 1.5rem;
+  }
+}
