@@ -70,7 +70,7 @@ export default function App() {
           <EditorContent editor={editor}>
           </EditorContent>
         </article>
-        <aside className="p-4 flex flex-col items-center" ref={previewContainer}></aside>
+        <aside className="h-full overflow-y-scroll p-4 flex flex-col items-center" ref={previewContainer}></aside>
       </div>
     </div>
   )
