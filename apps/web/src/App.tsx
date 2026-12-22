@@ -82,7 +82,7 @@ export default function App() {
       contentClassName="flex justify-center gap-2 p-2"
     >
       <article className="h-full min-h-0 overflow-y-scroll">
-        <EditorContent editor={editor}>
+        <EditorContent editor={editor} spellCheck={false}>
         </EditorContent>
       </article>
       <aside
