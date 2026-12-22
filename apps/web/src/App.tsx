@@ -1,11 +1,13 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { Button } from './components/ui/button';
+import { AppShell } from './components/app-shell';
 import { Previewer } from 'pagedjs';
 import abntCss from './abnt.css?raw';
 import content from './example-document.html?raw'
 import { useRef, useState } from 'react';
 import { assert, assertDefined } from '@repo/shared/assertion';
+import { Eye } from 'lucide-react';
 
 
 export default function App() {
@@ -63,15 +65,30 @@ export default function App() {
 
  
   return (
-    <div className="flex items-center mx-5 my-1">
-      <Button onClick={onPreview}>Preview</Button>
-      <div className="h-screen flex justify-center m-2">
-        <article className="h-full overflow-y-scroll">
-          <EditorContent editor={editor}>
-          </EditorContent>
-        </article>
-        <aside className="h-full overflow-y-scroll p-4 flex flex-col items-center" ref={previewContainer}></aside>
-      </div>
-    </div>
+    <AppShell
+      header={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onPreview}
+          aria-label="Preview"
+          title="Preview"
+          className="bg-transparent hover:bg-black/10 dark:hover:bg-white/10"
+        >
+          <Eye />
+        </Button>
+      }
+      contentClassName="flex justify-center gap-2 p-2"
+    >
+      <article className="h-full min-h-0 overflow-y-scroll">
+        <EditorContent editor={editor}>
+        </EditorContent>
+      </article>
+      <aside
+        className="h-full min-h-0 overflow-y-scroll p-4 flex flex-col items-center"
+        ref={previewContainer}
+      ></aside>
+    </AppShell>
   )
 }
