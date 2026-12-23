@@ -2,17 +2,23 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { Button } from './components/ui/button';
 import { AppShell } from './components/app-shell';
-import { Previewer } from 'pagedjs';
+import { Previewer } from './lib/Previewer';
 import abntCss from './abnt.css?raw';
 import content from './example-document.html?raw'
-import { useRef, useState } from 'react';
-import { assert, assertDefined } from '@repo/shared/assertion';
+import { useEffect, useRef, useState } from 'react';
+import { assertDefined } from '@repo/shared/assertion';
 import { Eye } from 'lucide-react';
 
 
+type PreviewState = 'closed' | 'open' | 'loading';
+
+
 export default function App() {
-  const [preview, setPreview] = useState(false);
+  const [previewState, setPreviewState] = useState<PreviewState>('closed');
+
   const previewContainer = useRef<HTMLElement | null>(null);
+  const previewer       = useRef<Previewer | null>(null);
+  const busy            = useRef(false);
 
   const editor = useEditor({
     content: content,
@@ -22,44 +28,42 @@ export default function App() {
         class: "tiptap prose dark:prose-invert"
       }
     }
-  })
+  });
 
-
-  async function renderPreview(html: string): Promise<number> {
-    const article =
-      `<article class="abnt" className="bg-neutral-100">${html}</article>`;
-
-    const pager = new Previewer();
-    const result = await pager.preview(
-      article, [{'abnt.css': abntCss}],
-      previewContainer.current
-    );  
-
-    console.info(`Rendered ${result.total} in ${result.performance}ms`);
-    assert(result.rendered == true, "should have rendered");
-
-    return result.total;
-  }
-
-  async function closePreview() {
-    const { current: element } = previewContainer;
-
-    assert(preview == true, "Preview should be true")
-    assertDefined(element, "Preview container should be mounted")
-
-    if (element) {
-      element.innerHTML = "";
-    }
-  }
+  useEffect(() => {
+    return () => {
+      previewer.current?.clear();
+      previewer.current = null;
+    };
+  }, []);
 
   async function onPreview() {
-    if (!preview) {
-      const html = editor.getHTML();
-      renderPreview(html);
-      setPreview(true);
-    } else {
-      closePreview();
-      setPreview(false);
+    if (busy.current || previewState === 'loading') return;
+
+    if (previewState === 'open') {
+      previewer.current?.clear();
+      setPreviewState('closed');
+      return;
+    }
+
+    const container = previewContainer.current;
+    assertDefined(container, "Preview container should be mounted");
+
+    busy.current = true;
+    setPreviewState('loading');
+
+    try {
+      const instance = previewer.current ?? new Previewer(container);
+      previewer.current = instance;
+      const html = `<article class="abnt">${editor.getHTML()}</article>`;
+      await instance.render(html, [{ 'abnt.css': abntCss }]);
+      setPreviewState('open');
+    } catch (error) {
+      console.error('Failed to render preview', error);
+      previewer.current?.clear();
+      setPreviewState('closed');
+    } finally {
+      busy.current = false;
     }
   }
 
@@ -72,6 +76,7 @@ export default function App() {
           variant="ghost"
           size="icon"
           onClick={onPreview}
+          disabled={previewState === 'loading'}
           aria-label="Preview"
           title="Preview"
           className="bg-transparent hover:bg-black/10 dark:hover:bg-white/10"
