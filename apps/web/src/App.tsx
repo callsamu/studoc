@@ -1,4 +1,4 @@
-import { EditorContent, useEditor } from '@tiptap/react';
+import { Editor, EditorContent, useEditor, type EditorEvents } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import { Button } from './components/ui/button';
 import { AppShell } from './components/app-shell';
@@ -7,6 +7,7 @@ import abntCss from './abnt.css?raw';
 import content from './example-document.html?raw'
 import { useEffect, useRef, useState } from 'react';
 import { assertDefined } from '@repo/shared/assertion';
+import { debounce } from '@repo/shared/helpers';
 import { Eye } from 'lucide-react';
 
 
@@ -17,12 +18,16 @@ export default function App() {
   const [previewState, setPreviewState] = useState<PreviewState>('closed');
 
   const previewContainer = useRef<HTMLElement | null>(null);
-  const previewer       = useRef<Previewer | null>(null);
-  const busy            = useRef(false);
+  const previewer        = useRef<Previewer | null>(null);
+  const busy             = useRef(false);
 
   const editor = useEditor({
     content: content,
     extensions: [StarterKit],
+    onUpdate: debounce(async ({ editor }: EditorEvents['update']) => {
+      const html = editor.getHTML();
+      if (previewState === 'open') await renderPreview(html);
+    }),
     editorProps: {
       attributes: {
         class: "tiptap prose dark:prose-invert"
@@ -37,25 +42,18 @@ export default function App() {
     };
   }, []);
 
-  async function onPreview() {
+  async function renderPreview(htmlContent: string) {
     if (busy.current || previewState === 'loading') return;
-
-    if (previewState === 'open') {
-      previewer.current?.clear();
-      setPreviewState('closed');
-      return;
-    }
-
-    const container = previewContainer.current;
-    assertDefined(container, "Preview container should be mounted");
 
     busy.current = true;
     setPreviewState('loading');
 
     try {
+      const container = previewContainer.current;
+      assertDefined(container, "Preview container should be mounted")
       const instance = previewer.current ?? new Previewer(container);
       previewer.current = instance;
-      const html = `<article class="abnt">${editor.getHTML()}</article>`;
+      const html = `<article class="abnt">${htmlContent}</article>`;
       await instance.render(html, [{ 'abnt.css': abntCss }]);
       setPreviewState('open');
     } catch (error) {
@@ -64,6 +62,20 @@ export default function App() {
       setPreviewState('closed');
     } finally {
       busy.current = false;
+    }    
+  }
+
+  function closePreview() {
+    previewer.current?.clear();
+    setPreviewState('closed');
+  }
+
+  async function togglePreview() {
+    if (previewState === 'open') {
+      closePreview();
+    } else {
+      const html = editor.getHTML();
+      renderPreview(html);
     }
   }
 
@@ -75,7 +87,7 @@ export default function App() {
           type="button"
           variant="ghost"
           size="icon"
-          onClick={onPreview}
+          onClick={togglePreview}
           disabled={previewState === 'loading'}
           aria-label="Preview"
           title="Preview"
