@@ -138,6 +138,7 @@
     align-items: center;
     gap: 1rem;
     margin: 0;
+    visibility: hidden;
   }
 
   /* Applied by Previewer only after Paged.js finishes laying out the pages.
@@ -145,6 +146,7 @@
      zoom; scaling during layout makes it store scaled column widths and
      breaks pagination. */
   .pagedjs_pages[data-preview-ready] {
+    visibility: initial;
     zoom: 0.7;
   }
 

@@ -9,32 +9,33 @@ import {
   type PretextualElementsContent,
 } from './lib/pretextual-elements';
 import abntCss from './abnt.css?raw';
-import content from './example-document.html?raw'
+import initialContent from './example-document.html?raw'
 import { useEffect, useRef, useState } from 'react';
 import { assertDefined } from '@repo/shared/assertion';
 import { debounce } from '@repo/shared/helpers';
 import { Eye, FileText } from 'lucide-react';
-
-
-type PreviewState = 'closed' | 'open' | 'loading';
+import { PaginatedPreview } from './components/paginated-preview';
 
 
 export default function App() {
-  const [previewState, setPreviewState] = useState<PreviewState>('closed');
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const [pretextualDialogOpen, setPretextualDialogOpen] = useState(false);
   const [pretextualContent, setPretextualContent] =
     useState<PretextualElementsContent>(createEmptyPretextualContent);
-
-  const previewContainer = useRef<HTMLElement | null>(null);
-  const previewer        = useRef<Previewer | null>(null);
-  const busy             = useRef(false);
+    
+  const [content, setContent] = useState("");
 
   const editor = useEditor({
-    content: content,
+    content: initialContent,
     extensions: [StarterKit],
-    onUpdate: debounce(async ({ editor }: EditorEvents['update']) => {
+    onMount: ({ editor }) => {
       const html = editor.getHTML();
-      if (previewState === 'open') await renderPreview(html);
+      setContent(`<article class="abnt">${html}</article>`);      
+    },
+    onUpdate: debounce(({ editor }) => {
+      const html = editor.getHTML();
+      setContent(`<article class="abnt">${html}</article>`);
     }),
     editorProps: {
       attributes: {
@@ -43,48 +44,9 @@ export default function App() {
     }
   });
 
-  useEffect(() => {
-    return () => {
-      previewer.current?.clear();
-      previewer.current = null;
-    };
-  }, []);
-
-  async function renderPreview(htmlContent: string) {
-    if (busy.current || previewState === 'loading') return;
-
-    busy.current = true;
-    setPreviewState('loading');
-
-    try {
-      const container = previewContainer.current;
-      assertDefined(container, "Preview container should be mounted")
-      const instance = previewer.current ?? new Previewer(container);
-      previewer.current = instance;
-      const html = `<article class="abnt">${htmlContent}</article>`;
-      await instance.render(html, [{ 'abnt.css': abntCss }]);
-      setPreviewState('open');
-    } catch (error) {
-      console.error('Failed to render preview', error);
-      previewer.current?.clear();
-      setPreviewState('closed');
-    } finally {
-      busy.current = false;
-    }    
-  }
-
-  function closePreview() {
-    previewer.current?.clear();
-    setPreviewState('closed');
-  }
 
   async function togglePreview() {
-    if (previewState === 'open') {
-      closePreview();
-    } else {
-      const html = editor.getHTML();
-      renderPreview(html);
-    }
+    setPreviewOpen(!previewOpen);
   }
 
  
@@ -109,7 +71,6 @@ export default function App() {
               variant="ghost"
               size="icon"
               onClick={togglePreview}
-              disabled={previewState === 'loading'}
               aria-label="Preview"
               title="Preview"
               className="bg-transparent hover:bg-black/10 dark:hover:bg-white/10"
@@ -124,10 +85,13 @@ export default function App() {
           <EditorContent editor={editor} spellCheck={false}>
           </EditorContent>
         </article>
-        <aside
-          className="h-full min-h-0 overflow-y-scroll p-4 flex flex-col items-center"
-          ref={previewContainer}
-        ></aside>
+        {
+          previewOpen &&  
+            <PaginatedPreview
+              htmlContent={content}
+              styles={[{'abnt.css': abntCss}]}
+            />
+        }
       </AppShell>
       <PretextualElementsDialog
         open={pretextualDialogOpen}
