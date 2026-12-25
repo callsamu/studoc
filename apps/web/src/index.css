@@ -129,8 +129,15 @@
     flex-direction: column;
     align-items: center;
     gap: 1rem;
-    zoom: 0.7;
     margin: 0;
+  }
+
+  /* Applied by Previewer only after Paged.js finishes laying out the pages.
+     Paged.js measures elements with getBoundingClientRect(), which includes
+     zoom; scaling during layout makes it store scaled column widths and
+     breaks pagination. */
+  .pagedjs_pages[data-preview-ready] {
+    zoom: 0.7;
   }
 
   .pagedjs_page {

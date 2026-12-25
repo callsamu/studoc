@@ -33,6 +33,53 @@ export class Previewer {
   }
 
   /**
+   * Work around a Paged.js 0.4.3 split-alignment bug.
+   *
+   * When a page break lands on the first line of a block (e.g. a paragraph
+   * that only fits on the next page), the break token is that block element
+   * itself. Paged.js only tags its ancestors with `data-split-from`, so the
+   * page's `Splits` handler finds no split block inside the page and applies
+   * `data-align-last-split-element="justify"` to the outer container (here
+   * `<article class="abnt">`). Since `text-align-last` is inherited, every
+   * paragraph on the previous page then gets its last line justified.
+   *
+   * Containers that only wrap block children cannot be the text fragment
+   * being continued, so clear the marker there and keep it on actual split
+   * blocks (paragraphs, list items, etc., including ones whose text sits
+   * entirely inside inline elements).
+   */
+  private fixSplitAlignment() {
+    const marked = this.container.querySelectorAll(
+      "[data-align-last-split-element='justify']",
+    );
+
+    for (const element of marked) {
+      const hasDirectText = Array.from(element.childNodes).some(
+        node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+      );
+      const hasBlockChildren = Array.from(element.children).some(
+        child => !getComputedStyle(child).display.startsWith("inline"),
+      );
+
+      if (!hasDirectText && hasBlockChildren) {
+        element.removeAttribute("data-align-last-split-element");
+        element.removeAttribute("data-last-split-element");
+      }
+    }
+  }
+
+  /**
+   * Enable on-screen scaling only after Paged.js has measured the layout.
+   * Paged.js uses `getBoundingClientRect()`, so an active CSS zoom during
+   * pagination makes it compute scaled column widths and wrong page breaks.
+   */
+  private markPreviewReady() {
+    this.container
+      .querySelector<HTMLElement>(".pagedjs_pages")
+      ?.setAttribute("data-preview-ready", "");
+  }
+
+  /**
    * Render `htmlContent` into the preview container.
    *
    * Each stylesheet entry may be:
@@ -61,6 +108,8 @@ export class Previewer {
 
       console.debug(`Rendered ${result.total} in ${result.performance}ms`);
       assert(result.rendered === true, "should have rendered");
+      this.fixSplitAlignment();
+      this.markPreviewReady();
       this.rendered = true;
 
       return result.total;
