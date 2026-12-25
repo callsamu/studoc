@@ -15,6 +15,12 @@ export default defineConfig({
         ),
       },
       {
+        find: /^@repo\/shared\/(.+)$/,
+        replacement: fileURLToPath(
+          new URL('../../packages/shared/src/$1.ts', import.meta.url),
+        ),
+      },
+      {
         find: /^@repo\/ui$/,
         replacement: fileURLToPath(
           new URL('../../packages/ui/src/index.ts', import.meta.url),
