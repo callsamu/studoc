@@ -5,9 +5,7 @@ import { Previewer as PagedJS, type StylesheetSource } from 'pagedjs';
 export class Previewer {
   readonly container: HTMLElement;
   styleNodes: Set<HTMLStyleElement>;
-
   rendering: boolean;
-  rendered: boolean;
 
 
   constructor (
@@ -15,7 +13,6 @@ export class Previewer {
   ) {
     this.container = container;
     this.rendering = false;
-    this.rendered = false;
     this.styleNodes = new Set();
   }
 
@@ -48,8 +45,8 @@ export class Previewer {
    * blocks (paragraphs, list items, etc., including ones whose text sits
    * entirely inside inline elements).
    */
-  private fixSplitAlignment() {
-    const marked = this.container.querySelectorAll(
+  private fixSplitAlignment(container: HTMLElement) {
+    const marked = container.querySelectorAll(
       "[data-align-last-split-element='justify']",
     );
 
@@ -73,14 +70,15 @@ export class Previewer {
    * Paged.js uses `getBoundingClientRect()`, so an active CSS zoom during
    * pagination makes it compute scaled column widths and wrong page breaks.
    */
-  private markPreviewReady() {
-    this.container
+  private markPreviewReady(container: HTMLElement) {
+    container
       .querySelector<HTMLElement>(".pagedjs_pages")
       ?.setAttribute("data-preview-ready", "");
   }
 
   /**
    * Render `htmlContent` into the preview container.
+   * TODO: make it more resilient by allow canceling if container isn't mounted at swap time
    *
    * Each stylesheet entry may be:
    * - a URL string, fetched by Paged.js (e.g. `'/styles/abnt.css'`), or
@@ -90,45 +88,67 @@ export class Previewer {
   async render(
     htmlContent: string,
     stylesheets: StylesheetSource[] = [],
-  ): Promise<number> {
+  ) {
     assertDefined(this.container, "Preview container should be mounted");
     assert(!this.rendering, "Previewer should not render concurrently");
 
-    this.clear();
     const capture = this.recordStyles();
-    const pager = new PagedJS();
+    const pager   = new PagedJS();
+
+    const dummy = document.createElement('div');
+    dummy.style.visibility = 'hidden';
+    dummy.style.position   = 'fixed';
+    dummy.style.zIndex     = '-111';
+    document.body.appendChild(dummy);
+
+    let renderSuccess = false;
 
     try {
-      this.rendering = true;
       const result = await pager.preview(
         htmlContent,
         stylesheets,
-        this.container,
+        dummy,
       );
 
-      console.debug(`Rendered ${result.total} in ${result.performance}ms`);
       assert(result.rendered === true, "should have rendered");
-      this.fixSplitAlignment();
-      this.markPreviewReady();
-      this.rendered = true;
+    
+      this.container.replaceChildren(...dummy.children);
+      this.fixSplitAlignment(this.container);
+      this.markPreviewReady(this.container);
+      renderSuccess = true;
 
-      return result.total;
+      return {
+        success:  result.rendered,
+        time:     result.performance,
+        pages:    result.total,
+      };
     } finally {
-      this.styleNodes = capture();
+      const dummyStyles = capture();
+
+      if (renderSuccess) {
+        this.clearStyles(this.styleNodes);
+        this.styleNodes = dummyStyles;
+      } else {
+        this.clearStyles(dummyStyles);
+      }
+
       this.rendering = false;
-      if (!this.rendered) this.clear();
+      dummy.remove();
 
       assert(this.rendering === false, "should not be in rendering state on exit");
     }
   }
 
-  clear() {
-    assertDefined(this.container, "Preview container should be mounted");
-
-    this.styleNodes.forEach(node => node.remove());
-    this.styleNodes = new Set();
-    this.container.replaceChildren();
-    this.rendered = false;
+  private clearStyles(nodes: Set<HTMLStyleElement>) {
+    nodes.forEach(node => {
+      nodes.delete(node);
+      node.remove();
+    });
   }
 
+  clear() {
+    assertDefined(this.container, "Preview container should be mounted");
+    this.clearStyles(this.styleNodes);
+    this.container.replaceChildren();
+  }
 }

@@ -45,7 +45,7 @@ export function PaginatedPreview({ htmlContent, styles }: PaginatedPreviewProps)
 
   return (
     <aside
-      className="w-1/2 min-h-0 overflow-y-scroll p-4 flex flex-col items-center"
+      className="min-h-0 overflow-y-scroll p-4 flex flex-col items-center"
       ref={container}
     ></aside>  
   );
