@@ -90,6 +90,8 @@ export default function App() {
             <PaginatedPreview
               htmlContent={content}
               styles={[{'abnt.css': abntCss}]}
+              onRenderRequest={() => {}}
+              onRenderFinished={() => {}}
             />
         }
       </AppShell>
