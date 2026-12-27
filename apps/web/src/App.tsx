@@ -31,11 +31,11 @@ export default function App() {
     extensions: [StarterKit],
     onMount: ({ editor }) => {
       const html = editor.getHTML();
-      setContent(`<article class="abnt">${html}</article>`);      
+      setContent(`<article class="abnt" lang="pt-BR">${html}</article>`);      
     },
     onUpdate: debounce(({ editor }) => {
       const html = editor.getHTML();
-      setContent(`<article class="abnt">${html}</article>`);
+      setContent(`<article class="abnt" lang="pt-BR">${html}</article>`);
     }),
     editorProps: {
       attributes: {

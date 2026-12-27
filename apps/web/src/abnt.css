@@ -6,7 +6,7 @@
  * and NBR 6023 (referências) — as CSS Paged Media.
  *
  * Usage:
- *   <link rel="stylesheet" href="abnt.css">   <!-- wrap the document in <article class="abnt"> -->
+ *   <link rel="stylesheet" href="abnt.css">   <!-- wrap in <article class="abnt" lang="pt-BR"> -->
  *   or print from a browser, or feed to Paged.js / Vivliostyle / Prince for
  *   running heads, page-box content and page-break control in print.
  *
@@ -72,8 +72,12 @@
   color: #000;
   background: #fff;
   text-align: justify;
+  /* Requires a matching `lang` attribute (e.g. `lang="pt-BR"`) on the
+     document or an ancestor; `overflow-wrap` is the fallback for tokens
+     without hyphenation points, such as URLs and long identifiers. */
   hyphens: auto;
   -webkit-hyphens: auto;
+  overflow-wrap: break-word;
   /* In print, the @page rule owns the margins; on screen mimic them a bit. */
   margin: 0 auto;
   max-width: 16cm;
