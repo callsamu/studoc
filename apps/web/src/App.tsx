@@ -8,13 +8,13 @@ import {
   createEmptyPretextualContent,
   type PretextualElementsContent,
 } from './lib/pretextual-elements';
-import abntCss from './abnt.css?raw';
 import initialContent from './example-document.html?raw'
 import { useEffect, useRef, useState } from 'react';
 import { assertDefined } from '@repo/shared/assertion';
 import { debounce } from '@repo/shared/helpers';
 import { Eye, FileText } from 'lucide-react';
 import { PaginatedPreview } from './components/paginated-preview';
+import { DocumentPreview } from './components/document-preview';
 
 
 export default function App() {
@@ -24,18 +24,18 @@ export default function App() {
   const [pretextualContent, setPretextualContent] =
     useState<PretextualElementsContent>(createEmptyPretextualContent);
     
-  const [content, setContent] = useState("");
+  const [body, setBody] = useState("");
 
   const editor = useEditor({
     content: initialContent,
     extensions: [StarterKit],
     onMount: ({ editor }) => {
       const html = editor.getHTML();
-      setContent(`<article class="abnt" lang="pt-BR">${html}</article>`);      
+      setBody(html);      
     },
     onUpdate: debounce(({ editor }) => {
       const html = editor.getHTML();
-      setContent(`<article class="abnt" lang="pt-BR">${html}</article>`);
+      setBody(html);
     }),
     editorProps: {
       attributes: {
@@ -87,11 +87,9 @@ export default function App() {
         </article>
         {
           previewOpen &&  
-            <PaginatedPreview
-              htmlContent={content}
-              styles={[{'abnt.css': abntCss}]}
-              onRenderRequest={() => {}}
-              onRenderFinished={() => {}}
+            <DocumentPreview
+              article={body}
+              pretextual={pretextualContent}
             />
         }
       </AppShell>
