@@ -137,6 +137,42 @@
 .abnt h6 { font-size: 12pt; margin: 1em 0 0.5em; font-weight: normal; }
 
 /* ==========================================================================
+   Pre-textual elements with content (NBR 14724)
+   ========================================================================== */
+
+/* Pre-textual titles are centered, bold and uppercase (font size and line
+   spacing come from the shared heading rules above). */
+.abnt .agradecimentos h2,
+.abnt .resumo h2,
+.abnt .abstract h2 {
+  margin: 0 0 1.5em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* Dedicatória and epígrafe have no title and are right-aligned. */
+.abnt .dedicatoria,
+.abnt .epigrafe {
+  text-align: right;
+}
+
+.abnt .dedicatoria p,
+.abnt .epigrafe p,
+.abnt .epigrafe-texto,
+.abnt .epigrafe-autor {
+  text-indent: 0;
+}
+
+/* Resumo and abstract are single paragraphs without first-line indent;
+   their keywords stay right below. */
+.abnt .resumo p,
+.abnt .abstract p,
+.abnt .resumo .palavras-chave,
+.abnt .abstract .keywords {
+  text-indent: 0;
+}
+
+/* ==========================================================================
    Long direct quotations (NBR 10520): 4 cm indent, 10 pt, single spacing,
    no quotation marks.
    ========================================================================== */
@@ -258,14 +294,25 @@
    Pagination / break control
    ========================================================================== */
 
-/* Title page, summary and post-text elements start on a new page. */
+/* Cover, pre-textual content, summary and post-text elements start on a new
+   page. */
 .abnt .capa,
 .abnt .folha-de-rosto,
+.abnt .dedicatoria,
+.abnt .agradecimentos,
+.abnt .epigrafe,
 .abnt .resumo,
+.abnt .abstract,
 .abnt .sumario,
 .abnt .referencias,
 .abnt .apendice,
 .abnt .anexo {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* The textual part starts on a new page after the pre-textual content. */
+.abnt > section + article {
   break-before: page;
   page-break-before: always;
 }
@@ -277,6 +324,22 @@
 }
 
 @page title {
+  @top-right {
+    content: none;
+  }
+}
+
+/* Pre-textual content pages are counted but not displayed with a page
+   number (NBR 14724). */
+.abnt .dedicatoria,
+.abnt .agradecimentos,
+.abnt .epigrafe,
+.abnt .resumo,
+.abnt .abstract {
+  page: pretextual;
+}
+
+@page pretextual {
   @top-right {
     content: none;
   }
