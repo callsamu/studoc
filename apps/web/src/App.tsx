@@ -15,6 +15,7 @@ import { debounce } from '@repo/shared/helpers';
 import { Eye, FileText } from 'lucide-react';
 import { PaginatedPreview } from './components/paginated-preview';
 import { DocumentPreview } from './components/document-preview';
+import { EditorToolbar } from './components/editor-toolbar';
 
 
 export default function App() {
@@ -81,10 +82,13 @@ export default function App() {
         }
         contentClassName="flex justify-center gap-2 p-2"
       >
-        <article className="h-full min-h-0 overflow-y-scroll">
-          <EditorContent editor={editor} spellCheck={false}>
-          </EditorContent>
-        </article>
+        <div className="flex h-full min-h-0 flex-col gap-1">
+          {editor ? <EditorToolbar editor={editor} /> : null}
+          <article className="min-h-0 flex-1 overflow-y-scroll">
+            <EditorContent editor={editor} spellCheck={false}>
+            </EditorContent>
+          </article>
+        </div>
         {
           previewOpen &&  
             <DocumentPreview
