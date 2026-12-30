@@ -137,6 +137,113 @@
 .abnt h6 { font-size: 12pt; margin: 1em 0 0.5em; font-weight: normal; }
 
 /* ==========================================================================
+   Covers — capa and folha de rosto (NBR 14724)
+   ========================================================================== */
+
+/* Both covers occupy one A4 page. `min-height` is the usable page height:
+   29.7 cm (A4) - 3 cm top margin - 2 cm bottom margin = 24.7 cm. The flex
+   column lets the title sit in the middle and pushes local/year to the foot
+   of the page. */
+.abnt .capa,
+.abnt .folha-de-rosto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 24.7cm;
+  text-align: center;
+  line-height: 1.5;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* The folha de rosto reference uses single spacing (roughly 1.2 line-height,
+   as rendered by word processors) in every block. */
+.abnt .folha-de-rosto {
+  line-height: 1.2;
+}
+
+/* Cover text is never a prose paragraph: no first-line indents or margins. */
+.abnt .capa p,
+.abnt .folha-de-rosto p {
+  margin: 0;
+  text-indent: 0;
+}
+
+/* Top identification block. */
+.abnt .capa .institution,
+.abnt .folha-de-rosto .institution {
+  margin-bottom: 2cm;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.abnt .capa .author,
+.abnt .folha-de-rosto .author,
+.abnt .capa .local,
+.abnt .folha-de-rosto .local,
+.abnt .capa .year,
+.abnt .folha-de-rosto .year {
+  text-transform: uppercase;
+}
+
+/* The title block sits between the author and the bottom block. On the
+   folha de rosto it starts roughly a quarter of the way down the page. */
+.abnt .capa .title,
+.abnt .folha-de-rosto .title {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.abnt .capa .title {
+  margin-top: auto;
+}
+
+.abnt .folha-de-rosto .title {
+  margin-top: 5.4cm;
+}
+
+.abnt .capa .subtitle,
+.abnt .folha-de-rosto .subtitle {
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+/* Local and year (or their wrapper) stay at the bottom of the page. */
+.abnt .capa .local,
+.abnt .folha-de-rosto .local,
+.abnt .capa .local-year,
+.abnt .folha-de-rosto .local-year {
+  margin-top: auto;
+}
+
+.abnt .capa .local-year .local,
+.abnt .folha-de-rosto .local-year .local {
+  margin-top: 0;
+}
+
+/* Folha de rosto: the nature note sits around the middle of the page's right
+   half — 8 cm from the left margin — justified, with single line spacing
+   (NBR 14724). */
+.abnt .folha-de-rosto > .natureza,
+.abnt .folha-de-rosto > .degree {
+  align-self: stretch;
+  margin-top: 5.3cm;
+  margin-left: 8cm;
+  line-height: 1.2;
+  text-align: justify;
+  text-indent: 0;
+}
+
+.abnt .folha-de-rosto .natureza p,
+.abnt .folha-de-rosto .natureza .degree {
+  width: auto;
+  margin: 0;
+  line-height: 1.2;
+  text-align: justify;
+  text-indent: 0;
+}
+
+/* ==========================================================================
    Pre-textual elements with content (NBR 14724)
    ========================================================================== */
 

@@ -1,18 +1,12 @@
-import { buildDocument } from "@/lib/document";
-import type { PretextualElementsContent } from "@/lib/pretextual-elements";
+import { buildDocument, type BuildDocumentInput } from "@/lib/document";
 import { PaginatedPreview } from "./paginated-preview";
 import abntCss from '../abnt.css?raw';
 
-interface DocumentPreviewProps {
-  pretextual:  PretextualElementsContent;
-  article:     string;
-}
+interface DocumentPreviewProps extends BuildDocumentInput {}
 
-export function DocumentPreview({ pretextual, article }: DocumentPreviewProps) {
-  const document = buildDocument({
-    pretextual: pretextual,
-    body: article,  
-  });
+export function DocumentPreview(props: DocumentPreviewProps) {
+  const buildInput = props;
+  const document = buildDocument(buildInput);
 
   return (
     <PaginatedPreview

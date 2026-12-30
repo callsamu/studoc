@@ -1,3 +1,4 @@
+import type { DocumentMetadata } from './metadata';
 import {
   EDITABLE_PRETEXTUAL_ELEMENTS,
   type EditablePretextualElementId,
@@ -6,6 +7,7 @@ import {
 
 export interface BuildDocumentInput {
   body: string;
+  metadata: DocumentMetadata;
   pretextual: Partial<PretextualElementsContent>;
 }
 
@@ -15,6 +17,35 @@ const ELEMENTS_WITHOUT_TITLE = new Set<EditablePretextualElementId>([
 ]);
 
 const BLOCK_START = /^<(?:p|div|blockquote|ul|ol|h[1-6])(?:\s|>)/i;
+
+function generateCover(meta: DocumentMetadata) {
+  return `
+    <section role="cover" class="capa">
+      <p class="institution">${meta.institution}</p>
+      <p class="author">${meta.author}</p>
+      <p class="title">${meta.title}</p>
+      <p class="subtitle">subtítulo</p>
+      <p class="local">${meta.local}</p>
+      <p class="year">${meta.year}</p>
+    </section>
+  `;
+}
+
+
+function generateFacecover(meta: DocumentMetadata) {
+  return `
+    <section role="cover" class="capa">
+      <p class="author">${meta.author}</p>
+      <p class="title">${meta.title}</p>
+      <p class="subtitle">subtítulo</p>
+      <p class="degree">
+        Trabalho de Conclusão de Curso apresentado...
+      </p>
+      <p class="local">${meta.local}</p>
+      <p class="year">${meta.year}</p>
+    </section>
+  `;
+}
 
 function formatParagraphs(content: string): string {
   const trimmed = content.trim();
@@ -85,9 +116,12 @@ export function generatePretextualContents(
 export function buildDocument({
   body,
   pretextual,
+  metadata
 }: BuildDocumentInput): string {
   return [
     '<main class="abnt" lang="pt-BR">',
+    generateCover(metadata),
+    generateFacecover(metadata),
     generatePretextualContents(pretextual),
     '<article>',
     body,
