@@ -10,11 +10,10 @@ interface PaginatedPreviewProps {
 
 
 export function PaginatedPreview({ htmlContent, ...props }: PaginatedPreviewProps) {
-  const counter   = useRef(0);
   const container = useRef<HTMLDivElement | null>(null);
   const previewer = useRef<Previewer | null>(null);
 
-  const pendingRender = useRef(false);
+  const pendingRender = useRef<string | null>(null);
   const busy          = useRef<boolean>(false);
 
   useEffect(() => {
@@ -22,19 +21,19 @@ export function PaginatedPreview({ htmlContent, ...props }: PaginatedPreviewProp
   }, []);
 
   useEffect(() => {
-    const currContent = htmlContent;
-
     if (busy.current) {
-      pendingRender.current = true;
+      pendingRender.current = htmlContent;
       return;
     }
 
-    render(currContent).then(_ => {
-      assert(busy.current === false, "Should not be busy after render ends");
-      pendingRender.current = false;
-      render(htmlContent);
-    }); 
+    render(htmlContent).then(() => {
+      if (pendingRender.current === null) return;
+      assert(busy.current === false, "Should be called when renderer is not busy");
+      render(pendingRender.current);
+      pendingRender.current = null;
+    });
   }, [htmlContent])
+
   
   async function render(htmlContent: string) {
     assertDefined(container.current, "Container should be mounted");
