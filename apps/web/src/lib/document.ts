@@ -1,3 +1,4 @@
+import { assertDefined } from '@repo/shared/assertion';
 import type { DocumentMetadata } from './metadata';
 import {
   EDITABLE_PRETEXTUAL_ELEMENTS,
@@ -7,7 +8,7 @@ import {
 
 export interface BuildDocumentInput {
   body: string;
-  metadata: DocumentMetadata;
+  metadata?: DocumentMetadata;
   pretextual: Partial<PretextualElementsContent>;
 }
 
@@ -19,6 +20,8 @@ const ELEMENTS_WITHOUT_TITLE = new Set<EditablePretextualElementId>([
 const BLOCK_START = /^<(?:p|div|blockquote|ul|ol|h[1-6])(?:\s|>)/i;
 
 function generateCover(meta: DocumentMetadata) {
+  assertDefined(meta, "Metadata object should be defined");
+
   return `
     <section role="cover" class="capa">
       <p class="institution">${meta.institution}</p>
@@ -33,8 +36,10 @@ function generateCover(meta: DocumentMetadata) {
 
 
 function generateFacecover(meta: DocumentMetadata) {
+  assertDefined(meta, "Metadata object should be defined");
+
   return `
-    <section role="cover" class="capa">
+    <section role="cover" class="folha-de-rosto">
       <p class="author">${meta.author}</p>
       <p class="title">${meta.title}</p>
       <p class="subtitle">subtítulo</p>
@@ -120,8 +125,8 @@ export function buildDocument({
 }: BuildDocumentInput): string {
   return [
     '<main class="abnt" lang="pt-BR">',
-    generateCover(metadata),
-    generateFacecover(metadata),
+    metadata && generateCover(metadata),
+    metadata && generateFacecover(metadata),
     generatePretextualContents(pretextual),
     '<article>',
     body,
